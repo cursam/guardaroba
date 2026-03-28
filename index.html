@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Il Mio Camerino Virtuale</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f4f4f4; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        img { max-width: 100%; margin-top: 10px; }
+        button { background: #007bff; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Camerino AI</h1>
+    <p>Carica la tua foto e genera l'outfit</p>
+    
+    <input type="file" id="upload" accept="image/*"><br><br>
+    <button onclick="genera()">Genera Magia ✨</button>
+    
+    <div id="loading" style="display:none;">Sto elaborando... attendi circa 30 secondi.</div>
+    <div id="risultato"></div>
+</div>
+
+<script>
+async function query(file) {
+    const token = "IL_TUO_TOKEN_QUI"; // Incolla qui il token che hai creato prima
+    const modelUrl = "https://api-inference.huggingface.co/models/ovi054/virtual-tryon-kontext-lora";
+    
+    const data = await file.arrayBuffer();
+    const response = await fetch(modelUrl, {
+        headers: { Authorization: `Bearer ${token}` },
+        method: "POST",
+        body: data,
+    });
+    const result = await response.blob();
+    return result;
+}
+
+async function genera() {
+    const input = document.getElementById('upload');
+    if (input.files.length === 0) return alert("Carica una foto!");
+    
+    document.getElementById('loading').style.display = 'block';
+    
+    const blob = await query(input.files[0]);
+    const url = URL.createObjectURL(blob);
+    
+    document.getElementById('risultato').innerHTML = `<img src="${url}" alt="Outfit Generato">`;
+    document.getElementById('loading').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
